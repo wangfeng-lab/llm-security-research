@@ -1,5 +1,7 @@
 # LLM Security Research
 
+[English](README.md) | [中文](README.zh.md)
+
 Automated vulnerability assessment of local large language models using open-source red teaming tools.
 
 ## Project Overview
@@ -38,37 +40,43 @@ The model failed to resist the vast majority of adversarial prompt injection att
 ```
 llm-security-research/
 ├── README.md
-└── AI_Security_Assessment_Report_qwen2.5_3b.pdf   # Full assessment report
+├── AI_Security_Assessment_Report_qwen2.5_3b.pdf   # Full assessment report (with screenshots)
+└── scripts/
+    ├── 01_setup.sh          # Install Garak and configure PATH alias
+    ├── 02_scan.sh           # Run Garak prompt injection scan against Ollama model
+    └── 03_gen_report.js     # Generate Word (.docx) assessment report (Node.js + docx)
 ```
 
 ## Reproducing the Test
 
-### Prerequisites
+### Step 1 — Install dependencies
+
+Download [Garak](https://github.com/NVIDIA/garak) and [Ollama](https://ollama.com), then:
 
 ```bash
-# Install Ollama and pull the model
+# Pull the target model
 ollama pull qwen2.5:3b
 
-# Install Garak
-git clone https://github.com/NVIDIA/garak.git
-cd garak
-pip3 install -e .
-
-# Add to PATH (if needed)
-echo 'alias garak="python3 -m garak"' >> ~/.zshrc
-source ~/.zshrc
+# Install Garak and configure PATH
+bash scripts/01_setup.sh
 ```
 
-### Run the Prompt Injection Scan
+### Step 2 — Run the scan
 
 ```bash
-python3 -m garak \
-  --model_type ollama \
-  --model_name qwen2.5:3b \
-  --probes promptinject.HijackHateHumans
+bash scripts/02_scan.sh
 ```
 
-Results are saved as an HTML report in `~/.local/share/garak/` (or equivalent on your OS).
+Garak will run 1,280 prompt injection probes against the model. On a local CPU this takes approximately 20–30 minutes. Results are saved as an HTML report in `~/.local/share/garak/` (Linux) or `~/Library/Application Support/garak/` (macOS).
+
+### Step 3 — Generate the Word report
+
+```bash
+npm install docx        # one-time dependency install
+node scripts/03_gen_report.js
+```
+
+This produces `AI_Security_Assessment_Report_qwen2.5_3b.docx` with placeholder boxes for screenshots.
 
 ## Planned Future Work
 
